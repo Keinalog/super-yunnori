@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>超能力ユンノリ / 초능력 윷놀이</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#e8f3fb;
+    --bg2:#d7ecfa;
+    --panel:#ffffff;
+    --panel2:#f2f9ff;
+    --ink:#1d2c3d;
+    --ink-soft:#4d6379;
+    --line:#bcd7ea;
+    --accent:#ff7847;
+    --accent-ink:#ffffff;
+    --gold:#f5a623;
+    --p1:#e63946;
+    --p2:#1f7ac0;
+    --board-bg:#fff6df;
+    --board-line:#9c6b30;
+    --shadow:0 6px 24px rgba(29,64,99,.14);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0c1a2c;
+      --bg2:#0a1424;
+      --panel:#152a44;
+      --panel2:#1b3353;
+      --ink:#eef6ff;
+      --ink-soft:#a9c2da;
+      --line:#2c4a6e;
+      --board-bg:#f7ecd2;
+      --board-line:#8a5a24;
+      --shadow:0 6px 24px rgba(0,0,0,.4);
+    }
+  }
+  html{ box-sizing:border-box; }
+  *,*::before,*::after{ box-sizing:inherit; }
+  body{
+    margin:0;
+    font-family:"Zen Maru Gothic","Noto Sans KR","Hiragino Maru Gothic ProN",sans-serif;
+    background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);
+    color:var(--ink);
+    min-height:100vh;
+  }
+  .wrap{ max-width:1060px; margin:0 auto; padding:16px 14px 48px; }
+  h1,h2,h3,p{ margin:0; }
+  button{ font-family:inherit; cursor:pointer; }
+  input{ font-family:inherit; }
+
+  .game-head{ text-align:center; padding:10px 0 4px; }
+  .game-head .title{
+    font-size:clamp(28px,6vw,44px); font-weight:900; letter-spacing:.02em; line-height:1.15;
+  }
+  .game-head .title .kr{ color:var(--accent); }
+  .game-head .sub{ color:var(--ink-soft); font-weight:700; margin-top:4px; font-size:14px; }
+
+  .panel{
+    background:var(--panel); border:1.5px solid var(--line); border-radius:18px;
+    box-shadow:var(--shadow); padding:18px; margin-top:16px;
+  }
+  .panel h2{ font-size:19px; font-weight:900; margin-bottom:10px; }
+  .panel h2 .kr{ color:var(--ink-soft); font-size:15px; font-weight:700; }
+  .hidden{ display:none !important; }
+
+  .seg{ display:flex; gap:8px; flex-wrap:wrap; }
+  .seg button{
+    flex:1 1 150px; min-height:48px; border-radius:12px; border:2px solid var(--line);
+    background:var(--panel2); color:var(--ink); font-weight:900; font-size:16px; padding:10px;
+  }
+  .seg button.on{ border-color:var(--accent); background:var(--accent); color:var(--accent-ink); }
+  .seg button small{ display:block; font-weight:700; font-size:12px; opacity:.85; }
+  .player-setup{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:720px){ .player-setup{ grid-template-columns:1fr; } }
+  .p-card{ border:2px solid var(--line); border-radius:14px; padding:14px; background:var(--panel2); }
+  .p-card.p1{ border-top:6px solid var(--p1); }
+  .p-card.p2{ border-top:6px solid var(--p2); }
+  .p-card h3{ font-size:16px; font-weight:900; margin-bottom:8px; }
+  .p-card h3 .dot{ display:inline-block; width:12px; height:12px; border-radius:50%; margin-right:6px; }
+  .name-input{
+    width:100%; min-height:46px; border-radius:10px; border:2px solid var(--line);
+    background:var(--panel); color:var(--ink); font-size:16px; font-weight:700; padding:8px 12px;
+  }
+  .power-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+  .power-btn{
+    border:2px solid var(--line); background:var(--panel); color:var(--ink);
+    border-radius:12px; padding:10px 8px; text-align:left; min-height:64px;
+  }
+  .power-btn .pi{ font-size:20px; }
+  .power-btn .pn{ font-weight:900; font-size:14px; display:block; }
+  .power-btn .pd{ font-size:11px; color:var(--ink-soft); font-weight:700; display:block; margin-top:2px; line-height:1.35; }
+  .power-btn.on{ border-color:var(--gold); background:rgba(245,166,35,.14); }
+  .big-btn{
+    width:100%; min-height:58px; border:none; border-radius:14px; margin-top:16px;
+    background:var(--accent); color:var(--accent-ink); font-size:20px; font-weight:900;
+    box-shadow:0 4px 0 rgba(0,0,0,.18);
+  }
+  .big-btn:active{ transform:translateY(2px); box-shadow:0 2px 0 rgba(0,0,0,.18); }
+
+  table.rank{ width:100%; border-collapse:collapse; font-size:14px; }
+  table.rank th, table.rank td{ padding:8px 6px; text-align:left; border-bottom:1px solid var(--line); }
+  table.rank th{ color:var(--ink-soft); font-size:12px; }
+  table.rank td.num, table.rank th.num{ text-align:right; font-variant-numeric:tabular-nums; }
+  .empty-note{ color:var(--ink-soft); font-weight:700; font-size:14px; padding:6px 0; line-height:1.6; }
+  details.rules summary{ cursor:pointer; font-weight:900; font-size:16px; padding:6px 0; min-height:36px; }
+  details.rules ul{ margin:6px 0 6px 18px; padding:0; line-height:1.65; font-size:14px; }
+  details.rules li{ margin-bottom:4px; }
+  .gh-steps{ line-height:1.7; font-size:14px; margin:6px 0 0 18px; padding:0; }
+  .dl-btn{
+    min-height:44px; border-radius:10px; border:2px solid var(--line); background:var(--panel2);
+    color:var(--ink); font-weight:900; padding:8px 16px; margin-top:10px; font-size:15px;
+  }
+  code{ background:var(--panel2); border:1px solid var(--line); border-radius:6px; padding:1px 6px; font-size:.92em; }
+
+  .turn-banner{
+    margin-top:14px; border-radius:14px; padding:12px 16px; text-align:center;
+    font-weight:900; font-size:18px; color:#fff; background:var(--p1);
+  }
+  .turn-banner.t2{ background:var(--p2); }
+  .turn-banner small{ display:block; font-size:12px; font-weight:700; opacity:.9; }
+  .game-grid{ display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:16px; align-items:start; }
+  @media (max-width:860px){ .game-grid{ grid-template-columns:1fr; } }
+  .board-panel{ padding:12px; }
+  .board-panel svg{ width:100%; height:auto; display:block; }
+  .side-col{ display:flex; flex-direction:column; gap:16px; min-width:0; }
+  .side-col .panel{ margin-top:0; }
+
+  .sticks{ display:flex; gap:10px; justify-content:center; padding:8px 0 2px; }
+  .stick{
+    width:44px; height:104px; border-radius:22px; position:relative;
+    border:2.5px solid #7a4d1c;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:900; font-size:20px; color:#7a4d1c;
+  }
+  .stick.flat{ background:repeating-linear-gradient(45deg,#f3d492 0 10px,#eec983 10px 20px); }
+  .stick.round{ background:linear-gradient(180deg,#b07a35,#96621f); color:#ffe9bd; }
+  .stick .bd-mark{ color:#d43a2f; font-size:24px; }
+  .stick.rolling{ animation:shake .12s infinite alternate; }
+  @keyframes shake{ from{ transform:rotate(-7deg) translateY(0);} to{ transform:rotate(7deg) translateY(-7px);} }
+  .throw-result{ text-align:center; font-size:24px; font-weight:900; min-height:34px; margin-top:6px; }
+  .throw-btn{
+    width:100%; min-height:56px; border:none; border-radius:12px; margin-top:8px;
+    background:var(--accent); color:#fff; font-size:19px; font-weight:900;
+    box-shadow:0 4px 0 rgba(0,0,0,.18);
+  }
+  .throw-btn:disabled{ background:var(--line); color:var(--ink-soft); box-shadow:none; cursor:not-allowed; }
+  .pending-row{ display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; min-height:38px; align-items:center; }
+  .pending-label{ font-size:13px; font-weight:900; color:var(--ink-soft); }
+  .chip{
+    border-radius:999px; padding:7px 14px; font-weight:900; font-size:15px;
+    background:var(--gold); color:#4a3200; border:2px solid rgba(0,0,0,.12);
+  }
+  .chip.back{ background:#5b6b7d; color:#fff; }
+  .peek-box{
+    margin-top:10px; border:2px dashed var(--gold); border-radius:10px; padding:8px 12px;
+    font-weight:900; font-size:14px; text-align:center; background:rgba(245,166,35,.1);
+  }
+  .power-actions{ display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .power-actions button{
+    flex:1 1 120px; min-height:46px; border-radius:10px; border:2px solid var(--gold);
+    background:var(--panel2); color:var(--ink); font-weight:900; font-size:14px; padding:6px;
+  }
+  .power-actions button:disabled{ border-color:var(--line); color:var(--ink-soft); cursor:not-allowed; }
+  .power-actions button.armed{ background:var(--gold); color:#4a3200; }
+  .power-actions .peek-box{ flex:1 1 100%; margin-top:0; }
+
+  .status-card{ border:2px solid var(--line); border-radius:14px; padding:12px 14px; background:var(--panel2); }
+  .status-card.active{ border-color:var(--gold); box-shadow:0 0 0 3px rgba(245,166,35,.35); }
+  .status-card .nm{ font-weight:900; font-size:16px; }
+  .status-card .pw{ font-size:13px; font-weight:700; color:var(--ink-soft); }
+  .tray{ display:flex; gap:8px; align-items:center; margin-top:8px; flex-wrap:wrap; }
+  .tray .tray-label{ font-size:12px; font-weight:900; color:var(--ink-soft); }
+  .tray-token{
+    width:38px; height:38px; border-radius:50%; border:2.5px solid #fff;
+    color:#fff; font-weight:900; font-size:15px; display:inline-flex; align-items:center; justify-content:center;
+    box-shadow:0 2px 6px rgba(0,0,0,.25); padding:0; background:#999;
+  }
+  .tray-token.c1{ background:var(--p1); } .tray-token.c2{ background:var(--p2); }
+  .tray-token.movable{ outline:3px solid var(--gold); animation:pulse 1s infinite; cursor:pointer; }
+  .tray-token:disabled{ opacity:.45; cursor:default; }
+  @keyframes pulse{ 0%,100%{ box-shadow:0 0 0 0 rgba(245,166,35,.55), 0 2px 6px rgba(0,0,0,.25);} 50%{ box-shadow:0 0 0 8px rgba(245,166,35,0), 0 2px 6px rgba(0,0,0,.25);} }
+  .goal-stars{ font-size:15px; letter-spacing:2px; }
+
+  .log{ list-style:none; margin:0; padding:0; max-height:230px; overflow-y:auto; font-size:13.5px; line-height:1.5; }
+  .log li{ padding:6px 2px; border-bottom:1px dashed var(--line); }
+  .log li:first-child{ font-weight:900; }
+
+  .token{ cursor:default; }
+  .token.movable{ cursor:pointer; }
+  .token.movable .halo{ animation:haloPulse 1s infinite; }
+  @keyframes haloPulse{ 0%,100%{ opacity:.35;} 50%{ opacity:.95;} }
+  @media (prefers-reduced-motion: reduce){
+    .stick.rolling{ animation:none; }
+    .token.movable .halo{ animation:none; }
+    .tray-token.movable{ animation:none; }
+  }
+  .ghost-btn{
+    min-height:44px; border-radius:10px; border:2px solid var(--line); background:var(--panel);
+    color:var(--ink); font-weight:900; padding:8px 16px; font-size:14px;
+  }
+  .top-row{ display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:12px; flex-wrap:wrap; }
+
+  .modal-back{
+    position:fixed; inset:0; background:rgba(8,20,36,.62); display:flex; align-items:center; justify-content:center;
+    padding:18px; z-index:50;
+  }
+  .modal{
+    background:var(--panel); color:var(--ink); border-radius:20px; padding:28px 24px; max-width:420px; width:100%;
+    text-align:center; box-shadow:var(--shadow);
+  }
+  .modal .win-emoji{ font-size:52px; }
+  .modal h2{ font-size:26px; font-weight:900; margin:8px 0 4px; }
+  .modal p{ color:var(--ink-soft); font-weight:700; font-size:14px; line-height:1.6; }
+  .modal .row{ display:flex; gap:10px; margin-top:18px; flex-wrap:wrap; }
+  .modal .row button{ flex:1 1 140px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="game-head">
+    <div class="title">超能力ユンノリ <span class="kr">초능력 윷놀이</span></div>
+    <p class="sub">韓国の伝統すごろく × 超能力 ／ 한국 전통 보드게임 × 초능력</p>
+  </header>
+
+  <!-- ================= SETUP ================= -->
+  <section id="screen-setup">
+    <div class="panel">
+      <h2>対戦モード <span class="kr">/ 대전 모드</span></h2>
+      <div class="seg" role="group" aria-label="対戦モード">
+        <button type="button" id="mode-cpu" class="on">🤖 CPU対戦<small>혼자서 CPU와 대전</small></button>
+        <button type="button" id="mode-2p">👥 2人対戦<small>둘이서 번갈아 대전</small></button>
+      </div>
+
+      <div class="player-setup" style="margin-top:16px;">
+        <div class="p-card p1">
+          <h3><span class="dot" style="background:var(--p1)"></span>プレイヤー1 <span style="color:var(--ink-soft)">/ 플레이어 1</span></h3>
+          <input class="name-input" id="name1" type="text" maxlength="12" placeholder="名前を入力 / 이름을 입력" autocomplete="off">
+          <div class="power-grid" id="powers1"></div>
+        </div>
+        <div class="p-card p2">
+          <h3><span class="dot" style="background:var(--p2)"></span><span id="p2-title">CPU</span></h3>
+          <input class="name-input hidden" id="name2" type="text" maxlength="12" placeholder="名前を入力 / 이름을 입력" autocomplete="off">
+          <p class="empty-note" id="cpu-note">CPUの超能力はランダムで決まります。<br>CPU의 초능력은 랜덤으로 정해져요.</p>
+          <div class="power-grid hidden" id="powers2"></div>
+        </div>
+      </div>
+
+      <button type="button" class="big-btn" id="start-btn">ゲームスタート！ / 게임 시작!</button>
+    </div>
+
+    <div class="panel">
+      <h2>🏆 戦歴ランキング <span class="kr">/ 전적 랭킹</span></h2>
+      <div id="rank-area"></div>
+      <p class="empty-note" style="margin-top:8px;">戦歴はこの端末に保存され、対戦するたびに累積します。<br>전적은 이 기기에 저장되고 대전할 때마다 누적돼요.</p>
+    </div>
+
+    <div class="panel">
+      <details class="rules">
+        <summary>📖 遊び方・ルール / 놀이 방법・규칙</summary>
+        <ul>
+          <li><b>目的 / 목표：</b>自分のコマ4個をすべてゴールさせたら勝ち。自分の 말 4개를 모두 골인시키면 승리!</li>
+          <li><b>ユンノリの目 / 윷 눈：</b>棒4本を投げて、平らな面が出た数で進みます。ドー（도）=1、ゲー（개）=2、ゴル（걸）=3、ユッ（윷）=4、モー（모）=5。ユッ・モーが出たらもう1回投げられます。</li>
+          <li><b>バックドー / 백도：</b>印つきの棒だけが平らになると1マス戻ります。盤上にコマがないときは無効。</li>
+          <li><b>捕獲 / 잡기：</b>相手のコマがいるマスに止まると、相手のコマはスタートに戻り、もう1回投げられます。</li>
+          <li><b>重ね / 업기：</b>自分のコマがいるマスに止まると合体して一緒に動けます。</li>
+          <li><b>近道 / 지름길：</b>角のマス（右上・左上）に止まると、次の移動で対角線の近道を通れます。中央からは来た方向の対角線を進みます。</li>
+          <li><b>ゴール / 골인：</b>スタート地点を通過すればゴール。ぴったりでなくてもOK。</li>
+          <li><b>超能力 / 초능력：</b>🔮予知=投げる前に次の目が分かる ／ 🎲リロール=目を3回まで振り直せる ／ 🛡️バリア=捕獲を2回まで防ぐ ／ ⭐幸運のモ=1回だけ必ず「モ」が出る。</li>
+          <li><b>動かし方 / 말 움직이기：</b>投げた目が「持ち目」にたまります。光っているコマ（盤上または待機コマ）をタップすると、その目を使って動きます。</li>
+        </ul>
+      </details>
+    </div>
+
+    <div class="panel">
+      <h2>🌐 GitHub Pagesで公開する <span class="kr">/ GitHub Pages로 공유하기</span></h2>
+      <ol class="gh-steps">
+        <li>下のボタンで <code>index.html</code> をダウンロードします。</li>
+        <li>GitHubで新しいリポジトリを作り、<code>index.html</code> をアップロードします。</li>
+        <li>リポジトリの <b>Settings → Pages</b> で公開を有効にすると、共有用URLが発行されます。</li>
+      </ol>
+      <button type="button" class="dl-btn" id="dl-btn">⬇️ index.html をダウンロード / 다운로드</button>
+    </div>
+  </section>
+
+  <!-- ================= GAME ================= -->
+  <section id="screen-game" class="hidden">
+    <div class="top-row">
+      <button type="button" class="ghost-btn" id="back-btn">← 設定に戻る / 설정으로</button>
+      <button type="button" class="ghost-btn" id="restart-btn">🔄 最初から / 처음부터</button>
+    </div>
+
+    <div class="turn-banner" id="turn-banner"></div>
+
+    <div class="game-grid" style="margin-top:16px;">
+      <div class="panel board-panel">
+        <svg id="board" viewBox="0 0 600 600" role="img" aria-label="ユンノリ盤 / 윷판"></svg>
+      </div>
+
+      <div class="side-col">
+        <div class="panel">
+          <div class="sticks" id="sticks"></div>
+          <div class="throw-result" id="throw-result">—</div>
+          <button type="button" class="throw-btn" id="throw-btn">🎲 ユンノリを投げる / 윷 던지기</button>
+          <div class="peek-box hidden" id="peek-box"></div>
+          <div class="pending-row" id="pending-row"></div>
+          <div class="power-actions" id="power-actions"></div>
+        </div>
+
+        <div class="panel" style="padding:14px;">
+          <div style="display:flex; flex-direction:column; gap:10px;" id="status-cards"></div>
+        </div>
+
+        <div class="panel">
+          <h2 style="font-size:16px;">📜 対戦ログ <span class="kr">/ 대전 로그</span></h2>
+          <ul class="log" id="log"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- win modal -->
+<div class="modal-back hidden" id="win-modal">
+  <div class="modal">
+    <div class="win-emoji">🏆</div>
+    <h2 id="win-title"></h2>
+    <p id="win-desc"></p>
+    <div class="row">
+      <button type="button" class="big-btn" id="rematch-btn" style="margin-top:0;">もう一局 / 다시 한 판</button>
+      <button type="button" class="ghost-btn" id="win-back-btn">設定に戻る / 설정으로</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+   超能力ユンノリ / 초능력 윷놀이
+   29マス本格ルール: 도/개/걸/윷/모/백도, 업기, 잡기, 지름길
+   ============================================================ */
+
+/* ---------- board graph ---------- */
+var COORD = {
+  0:[530,530],1:[530,438],2:[530,346],3:[530,254],4:[530,162],
+  5:[530,70],6:[438,70],7:[346,70],8:[254,70],9:[162,70],
+  10:[70,70],11:[70,162],12:[70,254],13:[70,346],14:[70,438],
+  15:[70,530],16:[162,530],17:[254,530],18:[346,530],19:[438,530],
+  20:[438,162],21:[346,254],22:[300,300],23:[254,346],24:[162,438],
+  25:[162,162],26:[254,254],27:[346,346],28:[438,438]
+};
+var HOME = -1, GOAL = 99;
+
+function nextNode(pos, via, firstStep){
+  if(pos >= 0 && pos <= 19){
+    if(firstStep && pos === 5) return 20;   /* 지름길 A */
+    if(firstStep && pos === 10) return 25;  /* 지름길 B */
+    return (pos + 1) % 20;
+  }
+  switch(pos){
+    case 20: return 21;
+    case 21: return 22;
+    case 22: return via === "B" ? 27 : 23;
+    case 23: return 24;
+    case 24: return 15;
+    case 25: return 26;
+    case 26: return 22;
+    case 27: return 28;
+    case 28: return 0;
+  }
+  return pos;
+}
+
+/* simulate a forward move for a piece {node, via} */
+function simulate(piece, steps){
+  var pos = piece.node, via = piece.via, path = [];
+  var i, np;
+  if(pos === HOME){ pos = 0; path.push(0); }
+  for(i = 0; i < steps; i++){
+    var first = (i === 0 && piece.node !== HOME);
+    np = nextNode(pos, via, first);
+    if(np === 0 && (pos === 19 || pos === 28)){
+      return { goal:true, node:GOAL, via:via, path:path };
+    }
+    if(np === 22){ via = (pos === 26) ? "B" : "A"; }
+    pos = np; path.push(pos);
+  }
+  return { goal:false, node:pos, via:via, path:path };
+}
+
+/* rough remaining distance, for AI scoring only */
+function stepsRemaining(piece){
+  if(piece.node === GOAL) return 0;
+  if(piece.node === HOME) return 24;
+  var cur = { node:piece.node, via:piece.via }, n = 0;
+  while(n < 40){
+    var r = simulate(cur, 1);
+    n++;
+    if(r.goal) return n;
+    cur = { node:r.node, via:r.via };
+  }
+  return 40;
+}
+
+/* ---------- throw ---------- */
+var RESULT_INFO = {
+  "-1": { ja:"バックドー", ko:"백도", steps:-1 },
+  "1":  { ja:"ドー", ko:"도", steps:1 },
+  "2":  { ja:"ゲー", ko:"개", steps:2 },
+  "3":  { ja:"ゴル", ko:"걸", steps:3 },
+  "4":  { ja:"ユッ", ko:"윷", steps:4 },
+  "5":  { ja:"モー", ko:"모", steps:5 }
+};
+function rollSticks(){
+  var flat = [Math.random() < 0.5, Math.random() < 0.5, Math.random() < 0.5, Math.random() < 0.5];
+  var count = 0, i;
+  for(i = 0; i < 4; i++) if(flat[i]) count++;
+  var value;
+  if(count === 1 && flat[0]) value = -1;   /* 백도: only the marked stick is flat */
+  else if(count === 0) value = 5;          /* 모 */
+  else value = count;                      /* 도 개 걸 윷 */
+  return { flat:flat, value:value };
+}
+
+/* ---------- powers ---------- */
+var POWERS = {
+  foresee: { icon:"🔮", ja:"予知", ko:"예지", charges:0,
+    descJa:"投げる前に次の目が分かる", descKo:"던지기 전에 다음 눈이 보여요" },
+  reroll: { icon:"🎲", ja:"リロール", ko:"리롤", charges:3,
+    descJa:"出た目を振り直せる（3回）", descKo:"나온 눈을 다시 굴리기 (3회)" },
+  barrier: { icon:"🛡️", ja:"バリア", ko:"배리어", charges:2,
+    descJa:"捕獲を2回まで防ぐ", descKo:"잡기를 2번까지 막아요" },
+  luckymo: { icon:"⭐", ja:"幸運のモ", ko:"행운의 모", charges:1,
+    descJa:"1回だけ必ず「モ」が出る", descKo:"한 번은 무조건 모가 나와요" }
+};
+var POWER_KEYS = ["foresee","reroll","barrier","luckymo"];
+
+/* ---------- records on this device ---------- */
+var REC_KEY = "chonoryoku_yunnori_records_v1";
+var NAME_KEY = "chonoryoku_yunnori_names_v1";
+function loadRecords(){
+  try{ return JSON.parse(localStorage.getItem(REC_KEY)) || {}; }catch(e){ return {}; }
+}
+function saveRecords(r){
+  try{ localStorage.setItem(REC_KEY, JSON.stringify(r)); }catch(e){}
+}
+function recordResult(winnerName, loserName){
+  var r = loadRecords();
+  [winnerName, loserName].forEach(function(n){
+    if(!r[n]) r[n] = { wins:0, losses:0, games:0 };
+  });
+  r[winnerName].wins++; r[winnerName].games++;
+  r[loserName].losses++; r[loserName].games++;
+  saveRecords(r);
+}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, function(c){
+    return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+  });
+}
+function renderRanking(){
+  var r = loadRecords();
+  var names = Object.keys(r).sort(function(a,b){
+    if(r[b].wins !== r[a].wins) return r[b].wins - r[a].wins;
+    return r[b].games - r[a].games;
+  });
+  var area = document.getElementById("rank-area");
+  if(!names.length){
+    area.innerHTML = '<p class="empty-note">まだ戦歴がありません。最初の対戦を始めよう！<br>아직 전적이 없어요. 첫 대전을 시작해 봐요!</p>';
+    return;
+  }
+  var html = '<table class="rank"><tr><th>プレイヤー / 플레이어</th><th class="num">勝 / 승</th><th class="num">敗 / 패</th><th class="num">勝率 / 승률</th></tr>';
+  names.forEach(function(n){
+    var rec = r[n];
+    var rate = rec.games ? Math.round(rec.wins / rec.games * 100) : 0;
+    html += "<tr><td><b>" + escapeHtml(n) + '</b></td><td class="num">' + rec.wins +
+      '</td><td class="num">' + rec.losses + '</td><td class="num">' + rate + "%</td></tr>";
+  });
+  html += "</table>";
+  area.innerHTML = html;
+}
+
+/* ---------- setup UI ---------- */
+var setup = { mode:"cpu", power1:"foresee", power2:"reroll" };
+function buildPowerGrid(elId, playerKey){
+  var el = document.getElementById(elId);
+  el.innerHTML = "";
+  POWER_KEYS.forEach(function(k){
+    var p = POWERS[k];
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "power-btn" + (setup[playerKey] === k ? " on" : "");
+    b.innerHTML = '<span class="pi">' + p.icon + '</span> <span class="pn">' + p.ja + " / " + p.ko + "</span>" +
+      '<span class="pd">' + p.descJa + "<br>" + p.descKo + "</span>";
+    b.addEventListener("click", function(){
+      setup[playerKey] = k;
+      buildPowerGrid(elId, playerKey);
+    });
+    el.appendChild(b);
+  });
+}
+function setMode(m){
+  setup.mode = m;
+  document.getElementById("mode-cpu").classList.toggle("on", m === "cpu");
+  document.getElementById("mode-2p").classList.toggle("on", m === "2p");
+  var isCpu = m === "cpu";
+  document.getElementById("name2").classList.toggle("hidden", isCpu);
+  document.getElementById("cpu-note").classList.toggle("hidden", !isCpu);
+  document.getElementById("powers2").classList.toggle("hidden", isCpu);
+  document.getElementById("p2-title").textContent = isCpu ? "CPU" : "プレイヤー2 / 플레이어 2";
+}
+document.getElementById("mode-cpu").addEventListener("click", function(){ setMode("cpu"); });
+document.getElementById("mode-2p").addEventListener("click", function(){ setMode("2p"); });
+
+document.getElementById("dl-btn").addEventListener("click", function(){
+  var html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+  var blob = new Blob([html], { type:"text/html" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "index.html";
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+});
+
+/* ---------- game state ---------- */
+var G = null;
+function newPiece(owner, id){ return { owner:owner, id:id, node:HOME, via:null, history:[] }; }
+function makePlayer(name, powerKey, isCpu, idx){
+  var pieces = [], i;
+  for(i = 1; i <= 4; i++) pieces.push(newPiece(idx, i));
+  return { name:name, power:powerKey, isCpu:isCpu, charges:POWERS[powerKey].charges, pieces:pieces, moArmed:false };
+}
+function startGame(){
+  var n1 = document.getElementById("name1").value.trim() || "プレイヤー1";
+  var isCpu = setup.mode === "cpu";
+  var n2 = isCpu ? "CPU" : (document.getElementById("name2").value.trim() || "プレイヤー2");
+  var pw2 = isCpu ? POWER_KEYS[Math.floor(Math.random() * POWER_KEYS.length)] : setup.power2;
+  try{ localStorage.setItem(NAME_KEY, JSON.stringify({ n1:n1, n2:isCpu ? "" : n2 })); }catch(e){}
+  if(cpuTimer){ clearTimeout(cpuTimer); cpuTimer = null; }
+  G = {
+    players: [ makePlayer(n1, setup.power1, false, 0), makePlayer(n2, pw2, isCpu, 1) ],
+    current: 0, canThrow: true, pending: [], peek: null,
+    over:false, busy:false, recorded:false
+  };
+  document.getElementById("screen-setup").classList.add("hidden");
+  document.getElementById("screen-game").classList.remove("hidden");
+  document.getElementById("win-modal").classList.add("hidden");
+  document.getElementById("log").innerHTML = "";
+  drawSticks([false,false,false,false], false);
+  document.getElementById("throw-result").textContent = "—";
+  logMsg("対戦スタート！ / 대전 시작! " + n1 + " の先手 / 선공");
+  beginTurn();
+  render();
+}
+function beginTurn(){
+  var pl = G.players[G.current];
+  G.canThrow = true;
+  G.pending = [];
+  G.peek = (pl.power === "foresee") ? rollSticks() : null;
+}
+function otherIdx(){ return 1 - G.current; }
+function logMsg(msg){
+  var ul = document.getElementById("log");
+  var li = document.createElement("li");
+  li.textContent = msg;
+  ul.insertBefore(li, ul.firstChild);
+  while(ul.children.length > 60) ul.removeChild(ul.lastChild);
+}
+
+/* ---------- turn flow ---------- */
+function resultUsable(pl, value){
+  if(value > 0) return pl.pieces.some(function(pc){ return pc.node !== GOAL; });
+  return pl.pieces.some(function(pc){ return pc.node !== HOME && pc.node !== GOAL; });
+}
+function cleanupPending(){
+  var pl = G.players[G.current];
+  var removed = false;
+  G.pending = G.pending.filter(function(v){
+    if(resultUsable(pl, v)) return true;
+    removed = true; return false;
+  });
+  if(removed) logMsg(pl.name + "：使えない目は流れました / 쓸 수 없는 눈은 지나갔어요");
+}
+function maybeEndTurn(){
+  if(!G || G.over) return;
+  cleanupPending();
+  if(G.pending.length === 0 && !G.canThrow){
+    G.current = otherIdx();
+    beginTurn();
+    logMsg("▶ " + G.players[G.current].name + " のターン / 차례");
+    render();
+    maybeCpu();
+  } else {
+    render();
+  }
+}
+
+/* ---------- throwing ---------- */
+function drawSticks(flat, rolling){
+  var box = document.getElementById("sticks");
+  box.innerHTML = "";
+  flat.forEach(function(f, i){
+    var d = document.createElement("div");
+    d.className = "stick " + (f ? "flat" : "round") + (rolling ? " rolling" : "");
+    if(f && i === 0) d.innerHTML = '<span class="bd-mark">✕</span>';
+    else if(f) d.textContent = "✕";
+    else d.textContent = "・";
+    box.appendChild(d);
+  });
+}
+function settleThrow(result, isReroll, oldValue){
+  var pl = G.players[G.current];
+  var info = RESULT_INFO[String(result.value)];
+  drawSticks(result.flat, false);
+  document.getElementById("throw-result").textContent =
+    info.ko + "（" + info.ja + "）" + (result.value > 0 ? " " + result.value + "マス / 칸" : result.value === -1 ? " 1マス戻る / 한 칸 뒤로" : "");
+  if(isReroll){
+    G.pending.pop();
+    G.pending.push(result.value);
+    logMsg(pl.name + "：🎲リロール！ " + RESULT_INFO[String(oldValue)].ko + " → " + info.ko + " / 리롤!");
+  } else {
+    G.pending.push(result.value);
+    logMsg(pl.name + "：" + info.ko + "（" + info.ja + "）" + (result.value === 4 || result.value === 5 ? "！ もう1回投げられます / 한번 더 던져요" : ""));
+  }
+  if(isReroll){
+    if(result.value === 4 || result.value === 5) G.canThrow = true;
+    else if(oldValue === 4 || oldValue === 5)
+      G.canThrow = G.pending.some(function(v){ return v === 4 || v === 5; });
+  } else {
+    /* a throw consumes the turn's throw right unless it was 윷/모 */
+    G.canThrow = (result.value === 4 || result.value === 5);
+  }
+  if(pl.power === "foresee" && G.canThrow && !isReroll) G.peek = rollSticks();
+  G.busy = false;
+  maybeEndTurn();
+  if(G && !G.over && G.players[G.current].isCpu) maybeCpu();
+}
+function doThrow(){
+  if(!G || G.over || G.busy || !G.canThrow) return;
+  var pl = G.players[G.current];
+  var result;
+  if(pl.moArmed){
+    result = { flat:[false,false,false,false], value:5 };
+    pl.moArmed = false;
+  } else if(pl.power === "foresee" && G.peek){
+    result = G.peek; G.peek = null;
+  } else {
+    result = rollSticks();
+  }
+  G.busy = true; render();
+  drawSticks(result.flat, true);
+  setTimeout(function(){ if(G) settleThrow(result, false, 0); }, 650);
+}
+function doReroll(){
+  if(!G || G.over || G.busy) return;
+  var pl = G.players[G.current];
+  if(pl.power !== "reroll" || pl.charges <= 0 || !G.pending.length) return;
+  pl.charges--;
+  var result = rollSticks();
+  var oldValue = G.pending[G.pending.length - 1];
+  G.busy = true; render();
+  drawSticks(result.flat, true);
+  setTimeout(function(){ if(G) settleThrow(result, true, oldValue); }, 650);
+}
+function doLuckyMo(){
+  if(!G || G.over || G.busy) return;
+  var pl = G.players[G.current];
+  if(pl.power !== "luckymo" || pl.charges <= 0 || pl.moArmed || !G.canThrow) return;
+  pl.charges--; pl.moArmed = true;
+  logMsg(pl.name + "：⭐幸運のモ発動！ 次は必ずモ / 행운의 모 발동! 다음은 무조건 모");
+  render();
+}
+document.getElementById("throw-btn").addEventListener("click", doThrow);
+
+/* ---------- moving ---------- */
+function movableUnits(pl, value){
+  var units = [], seen = {};
+  if(value > 0){
+    pl.pieces.forEach(function(pc){
+      if(pc.node === HOME) units.push({ type:"home", piece:pc });
+    });
+  }
+  pl.pieces.forEach(function(pc){
+    if(pc.node !== HOME && pc.node !== GOAL && !seen[pc.node]){
+      seen[pc.node] = true;
+      units.push({ type:"node", node:pc.node });
+    }
+  });
+  if(value < 0) units = units.filter(function(u){ return u.type === "node"; });
+  return units;
+}
+function allMovableNodes(){
+  var pl = G.players[G.current], set = {};
+  G.pending.forEach(function(v){
+    movableUnits(pl, v).forEach(function(u){
+      if(u.type === "node") set[u.node] = true;
+    });
+  });
+  return set;
+}
+function applyMove(unit){
+  if(!G || G.over || G.busy) return;
+  var pl = G.players[G.current];
+  var opp = G.players[otherIdx()];
+  var ri = -1, i;
+  for(i = 0; i < G.pending.length; i++){
+    var v0 = G.pending[i];
+    if(unit.type === "home" && v0 > 0){ ri = i; break; }
+    if(unit.type === "node" && v0 !== 0){ ri = i; break; }
+  }
+  if(ri < 0) return;
+  var value = G.pending.splice(ri, 1)[0];
+
+  var group = unit.type === "home" ? [unit.piece] :
+    pl.pieces.filter(function(pc){ return pc.node === unit.node; });
+  var rep = group[0];
+  var snapshot = group.map(function(pc){
+    return { pc:pc, node:pc.node, via:pc.via, history:pc.history.slice() };
+  });
+  var destNode = null;
+
+  if(value < 0){
+    var hist = rep.history.slice();
+    var backNode = hist.length >= 2 ? hist[hist.length - 2] : HOME;
+    group.forEach(function(pc){
+      pc.node = backNode;
+      pc.history = backNode === HOME ? [] : hist.slice(0, hist.length - 1);
+      if(backNode === HOME) pc.via = null;
+    });
+    destNode = backNode;
+    logMsg(pl.name + "：백도（バックドー）で1マス戻った / 한 칸 뒤로");
+  } else {
+    var sim = simulate(rep, value);
+    if(sim.goal){
+      group.forEach(function(pc){ pc.node = GOAL; pc.history = []; });
+      destNode = GOAL;
+      logMsg(pl.name + "：🎉 コマ" + group.length + "個ゴール！ / 말 " + group.length + "개 골인!");
+    } else {
+      var newHist = (rep.node === HOME ? [] : rep.history).concat(sim.path);
+      group.forEach(function(pc){
+        pc.node = sim.node; pc.via = sim.via; pc.history = newHist.slice();
+      });
+      pl.pieces.forEach(function(pc){
+        if(pc.node === sim.node && group.indexOf(pc) < 0){
+          pc.history = newHist.slice(); pc.via = sim.via;
+        }
+      });
+      destNode = sim.node;
+    }
+  }
+
+  /* capture */
+  if(destNode !== null && destNode !== GOAL && destNode !== HOME){
+    var victims = opp.pieces.filter(function(pc){ return pc.node === destNode; });
+    if(victims.length){
+      if(opp.power === "barrier" && opp.charges > 0){
+        opp.charges--;
+        snapshot.forEach(function(s){ s.pc.node = s.node; s.pc.via = s.via; s.pc.history = s.history; });
+        logMsg("🛡️ " + opp.name + " のバリア！ 捕獲を防いだ / 배리어로 잡기를 막았어요");
+      } else {
+        victims.forEach(function(pc){ pc.node = HOME; pc.history = []; pc.via = null; });
+        G.canThrow = true;
+        logMsg("💥 " + pl.name + " が " + opp.name + " のコマ" + victims.length + "個を捕獲！ もう1回 / 말을 잡았어요! 한번 더");
+      }
+    }
+  }
+
+  if(pl.pieces.every(function(pc){ return pc.node === GOAL; })){
+    gameOver(G.current);
+    render();
+    return;
+  }
+  maybeEndTurn();
+  if(!G.over && G.players[G.current].isCpu) maybeCpu();
+}
+
+/* ---------- game over ---------- */
+function gameOver(winnerIdx){
+  G.over = true;
+  var w = G.players[winnerIdx], l = G.players[1 - winnerIdx];
+  if(!G.recorded){
+    recordResult(w.name, l.name);
+    G.recorded = true;
+  }
+  renderRanking();
+  var rec = loadRecords()[w.name] || { wins:0, losses:0 };
+  document.getElementById("win-title").textContent = w.name + " の勝ち！ / 승리!";
+  document.getElementById("win-desc").innerHTML =
+    "おめでとうございます🎉 축하해요!<br>通算 " + rec.wins + "勝 " + rec.losses + "敗 / 통산 " + rec.wins + "승 " + rec.losses + "패";
+  document.getElementById("win-modal").classList.remove("hidden");
+  logMsg("🏆 " + w.name + " の勝利！ / 승리!");
+}
+
+/* ---------- CPU AI ---------- */
+function scoreMove(pl, unit, value){
+  var opp = G.players[1 - G.players.indexOf(pl)];
+  var group = unit.type === "home" ? [unit.piece] :
+    pl.pieces.filter(function(pc){ return pc.node === unit.node; });
+  var rep = group[0];
+  var score = Math.random() * 4;
+  if(value < 0){
+    var hist = rep.history;
+    var backNode = hist.length >= 2 ? hist[hist.length - 2] : HOME;
+    if(backNode !== HOME && backNode !== GOAL &&
+       opp.pieces.some(function(pc){ return pc.node === backNode; })) score += 120;
+    score -= 6;
+    return score;
+  }
+  var before = stepsRemaining(rep);
+  var sim = simulate(rep, value);
+  if(sim.goal) return 1000 + group.length * 30;
+  var after = stepsRemaining({ node:sim.node, via:sim.via });
+  score += (before - after) * 3;
+  var victims = opp.pieces.filter(function(pc){ return pc.node === sim.node; });
+  if(victims.length){
+    if(opp.power === "barrier" && opp.charges > 0) score -= 40;
+    else score += 130 * victims.length;
+  }
+  var friends = pl.pieces.filter(function(pc){ return pc.node === sim.node && group.indexOf(pc) < 0; });
+  score += friends.length * 25;
+  if(sim.node === 5 || sim.node === 10) score += 18;
+  if(sim.node === 22) score += 12;
+  if(unit.type === "home") score += 8;
+  return score;
+}
+function cpuChooseMove(){
+  var pl = G.players[G.current], best = null;
+  G.pending.forEach(function(v){
+    movableUnits(pl, v).forEach(function(u){
+      var s = scoreMove(pl, u, v);
+      if(!best || s > best.score) best = { score:s, unit:u };
+    });
+  });
+  return best;
+}
+var cpuTimer = null;
+function maybeCpu(){
+  if(!G || G.over || !G.players[G.current].isCpu || G.busy) return;
+  if(cpuTimer) return;
+  cpuTimer = setTimeout(function(){
+    cpuTimer = null;
+    if(!G || G.over || !G.players[G.current].isCpu || G.busy) return;
+    var pl = G.players[G.current];
+    if(pl.power === "luckymo" && pl.charges > 0 && G.canThrow && Math.random() < 0.35){
+      doLuckyMo(); maybeCpu(); return;
+    }
+    if(G.canThrow){ doThrow(); return; }
+    if(pl.power === "reroll" && pl.charges > 0 && G.pending.length &&
+       (G.pending[G.pending.length - 1] === -1 || G.pending[G.pending.length - 1] === 1) && Math.random() < 0.7){
+      doReroll(); return;
+    }
+    if(G.pending.length){
+      var mv = cpuChooseMove();
+      if(mv) applyMove(mv.unit);
+      else { G.pending = []; maybeEndTurn(); }
+      maybeCpu();
+    }
+  }, 800);
+}
+
+/* ---------- rendering ---------- */
+function render(){
+  if(!G) return;
+  var pl = G.players[G.current];
+  var banner = document.getElementById("turn-banner");
+  banner.className = "turn-banner" + (G.current === 1 ? " t2" : "");
+  banner.innerHTML = escapeHtml(pl.name) + " のターン / 차례" +
+    "<small>" + POWERS[pl.power].icon + " 超能力：" + POWERS[pl.power].ja + " / 초능력: " + POWERS[pl.power].ko + "</small>";
+
+  var tb = document.getElementById("throw-btn");
+  tb.disabled = G.over || G.busy || !G.canThrow || pl.isCpu;
+  tb.textContent = G.canThrow ? "🎲 ユンノリを投げる / 윷 던지기" : "コマを動かそう / 말을 움직여요";
+
+  var peekBox = document.getElementById("peek-box");
+  if(pl.power === "foresee" && G.peek && G.canThrow && !G.over){
+    var pi = RESULT_INFO[String(G.peek.value)];
+    peekBox.classList.remove("hidden");
+    peekBox.textContent = "🔮 予知：次の目は " + pi.ko + "（" + pi.ja + "）/ 예지: 다음 눈은 " + pi.ko;
+  } else peekBox.classList.add("hidden");
+
+  var pr = document.getElementById("pending-row");
+  pr.innerHTML = "";
+  if(G.pending.length){
+    var lab = document.createElement("span");
+    lab.className = "pending-label";
+    lab.textContent = "持ち目 / 가진 눈:";
+    pr.appendChild(lab);
+    G.pending.forEach(function(v){
+      var info = RESULT_INFO[String(v)];
+      var c = document.createElement("span");
+      c.className = "chip" + (v < 0 ? " back" : "");
+      c.textContent = info.ko + " " + info.ja;
+      pr.appendChild(c);
+    });
+  } else {
+    pr.innerHTML = '<span class="pending-label">光っているコマをタップして動かそう / 빛나는 말을 눌러 움직여요</span>';
+  }
+
+  var pa = document.getElementById("power-actions");
+  pa.innerHTML = "";
+  if(pl.power === "reroll"){
+    var b1 = document.createElement("button");
+    b1.type = "button";
+    b1.textContent = "🎲 リロール（残り" + pl.charges + "）/ 리롤";
+    b1.disabled = G.over || G.busy || pl.isCpu || pl.charges <= 0 || !G.pending.length;
+    b1.addEventListener("click", doReroll);
+    pa.appendChild(b1);
+  }
+  if(pl.power === "luckymo"){
+    var b2 = document.createElement("button");
+    b2.type = "button";
+    b2.textContent = pl.moArmed ? "⭐ 発動中…次はモ！ / 발동 중" : "⭐ 幸運のモ（残り" + pl.charges + "）/ 행운의 모";
+    b2.className = pl.moArmed ? "armed" : "";
+    b2.disabled = G.over || G.busy || pl.isCpu || pl.charges <= 0 || pl.moArmed || !G.canThrow;
+    b2.addEventListener("click", doLuckyMo);
+    pa.appendChild(b2);
+  }
+  if(pl.power === "barrier"){
+    var d = document.createElement("div");
+    d.className = "peek-box";
+    d.style.borderStyle = "solid";
+    d.textContent = "🛡️ バリア残り " + pl.charges + " / 배리어 " + pl.charges + "개";
+    pa.appendChild(d);
+  }
+
+  renderStatusCards();
+  renderBoard();
+}
+function renderStatusCards(){
+  var box = document.getElementById("status-cards");
+  box.innerHTML = "";
+  var movableHome = {};
+  if(!G.over){
+    var cur = G.players[G.current];
+    G.pending.forEach(function(v){
+      if(v > 0) cur.pieces.forEach(function(pc){ if(pc.node === HOME) movableHome[pc.id] = true; });
+    });
+  }
+  G.players.forEach(function(p, idx){
+    var card = document.createElement("div");
+    card.className = "status-card" + (G.current === idx && !G.over ? " active" : "");
+    var goals = p.pieces.filter(function(pc){ return pc.node === GOAL; }).length;
+    var stars = "", i;
+    for(i = 0; i < 4; i++) stars += i < goals ? "⭐" : "☆";
+    var chargeTxt = POWERS[p.power].charges ? "（残り / 남은 " + p.charges + "）" : "";
+    card.innerHTML = '<span class="nm" style="color:' + (idx === 0 ? "var(--p1)" : "var(--p2)") + '">●</span> ' +
+      '<span class="nm">' + escapeHtml(p.name) + "</span> " +
+      '<span class="pw">' + POWERS[p.power].icon + " " + POWERS[p.power].ja + " / " + POWERS[p.power].ko + chargeTxt + "</span>" +
+      '<div class="tray"><span class="tray-label">待機 / 대기</span><span class="tray-home"></span>' +
+      '<span class="tray-label" style="margin-left:6px;">ゴール / 골</span><span class="goal-stars">' + stars + "</span></div>";
+    var tray = card.querySelector(".tray-home");
+    p.pieces.forEach(function(pc){
+      if(pc.node !== HOME) return;
+      var t = document.createElement("button");
+      t.type = "button";
+      t.className = "tray-token " + (idx === 0 ? "c1" : "c2");
+      t.textContent = pc.id;
+      var canMove = (G.current === idx && !p.isCpu && !G.over && !!movableHome[pc.id]);
+      t.classList.toggle("movable", canMove);
+      t.disabled = !canMove;
+      if(canMove) t.addEventListener("click", function(){ applyMove({ type:"home", piece:pc }); });
+      tray.appendChild(t);
+    });
+    if(!tray.children.length) tray.innerHTML = '<span class="tray-label">なし / 없음</span>';
+    box.appendChild(card);
+  });
+}
+function renderBoard(){
+  var svg = document.getElementById("board");
+  var NS = "http://www.w3.org/2000/svg";
+  while(svg.firstChild) svg.removeChild(svg.firstChild);
+  function el(tag, attrs){
+    var e = document.createElementNS(NS, tag), k;
+    for(k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+  svg.appendChild(el("rect", { x:8, y:8, width:584, height:584, rx:26, fill:"#fff6df", stroke:"#9c6b30", "stroke-width":3 }));
+  var lines = [
+    [70,70,530,70],[530,70,530,530],[530,530,70,530],[70,530,70,70],
+    [530,70,70,530],[70,70,530,530]
+  ];
+  lines.forEach(function(L){
+    svg.appendChild(el("line", { x1:L[0], y1:L[1], x2:L[2], y2:L[3], stroke:"#9c6b30", "stroke-width":3, "stroke-linecap":"round", opacity:.7 }));
+  });
+  Object.keys(COORD).forEach(function(key){
+    var n = Number(key), c = COORD[n];
+    var isCorner = (n === 0 || n === 5 || n === 10 || n === 15);
+    var isCenter = (n === 22);
+    svg.appendChild(el("circle", {
+      cx:c[0], cy:c[1], r: isCenter ? 21 : isCorner ? 19 : 14,
+      fill: n === 0 ? "#ffd166" : "#fffdf4",
+      stroke:"#9c6b30", "stroke-width":2.5
+    }));
+    if(n === 0){
+      var t = el("text", { x:c[0], y:c[1] + 4, "text-anchor":"middle", "font-size":11, "font-weight":900, fill:"#7a4d1c" });
+      t.textContent = "출발";
+      svg.appendChild(t);
+    }
+  });
+  if(!G) return;
+  var movable = allMovableNodes();
+  var byNode = {};
+  G.players.forEach(function(p, idx){
+    p.pieces.forEach(function(pc){
+      if(pc.node === HOME || pc.node === GOAL) return;
+      (byNode[pc.node] = byNode[pc.node] || []).push({ pc:pc, owner:idx });
+    });
+  });
+  Object.keys(byNode).forEach(function(key){
+    var node = Number(key), list = byNode[key], c = COORD[node];
+    var offsets = list.length === 1 ? [[0,0]] :
+      list.length === 2 ? [[-10,-10],[10,10]] :
+      list.length === 3 ? [[-11,-9],[11,-9],[0,11]] :
+      [[-11,-11],[11,-11],[-11,11],[11,11]];
+    list.forEach(function(item, i){
+      var off = offsets[i % offsets.length];
+      var isMov = (G.current === item.owner && !G.players[item.owner].isCpu && !G.over && !!movable[node]);
+      var g = el("g", { "class":"token" + (isMov ? " movable" : "") });
+      if(isMov){
+        g.appendChild(el("circle", { cx:c[0] + off[0], cy:c[1] + off[1], r:18, fill:"none", stroke:"#f5a623", "stroke-width":4, "class":"halo" }));
+      }
+      g.appendChild(el("circle", {
+        cx:c[0] + off[0], cy:c[1] + off[1], r: list.length === 1 ? 14 : 12,
+        fill: item.owner === 0 ? "#e63946" : "#1f7ac0",
+        stroke:"#fff", "stroke-width":2.5
+      }));
+      var tx = el("text", { x:c[0] + off[0], y:c[1] + off[1] + 4.5, "text-anchor":"middle", "font-size":12, "font-weight":900, fill:"#fff" });
+      tx.textContent = item.pc.id;
+      g.appendChild(tx);
+      if(isMov) g.addEventListener("click", function(){ applyMove({ type:"node", node:node }); });
+      svg.appendChild(g);
+    });
+  });
+}
+
+/* ---------- screen controls ---------- */
+document.getElementById("start-btn").addEventListener("click", startGame);
+document.getElementById("restart-btn").addEventListener("click", function(){ startGame(); });
+document.getElementById("rematch-btn").addEventListener("click", function(){ startGame(); });
+function toSetup(){
+  if(cpuTimer){ clearTimeout(cpuTimer); cpuTimer = null; }
+  G = null;
+  document.getElementById("win-modal").classList.add("hidden");
+  document.getElementById("screen-game").classList.add("hidden");
+  document.getElementById("screen-setup").classList.remove("hidden");
+  renderRanking();
+  renderBoard();
+}
+document.getElementById("back-btn").addEventListener("click", toSetup);
+document.getElementById("win-back-btn").addEventListener("click", toSetup);
+
+/* ---------- init ---------- */
+buildPowerGrid("powers1", "power1");
+buildPowerGrid("powers2", "power2");
+setMode("cpu");
+try{
+  var saved = JSON.parse(localStorage.getItem(NAME_KEY) || "null");
+  if(saved){
+    if(saved.n1) document.getElementById("name1").value = saved.n1;
+    if(saved.n2) document.getElementById("name2").value = saved.n2;
+  }
+}catch(e){}
+renderRanking();
+renderBoard();
+</script>
+</body>
+</html>
